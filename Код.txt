@@ -1,0 +1,46 @@
+!pip install aiogram
+!pip install nest_asyncio
+
+import asyncio
+import hashlib
+import nest_asyncio
+
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import CommandStart
+from aiogram.types.web_app_info import WebAppInfo
+
+from typing import Union, Dict, Any
+import json
+
+# Применяем nest_asyncio для работы в Colab
+nest_asyncio.apply()
+
+TOKEN = 'ВАШ ТООООООООООООООООООООООООООООООООООООКЕН!!!'
+bot = Bot(token=TOKEN)
+dp = Dispatcher()
+
+@dp.message(CommandStart())
+async def command_start_handler(message: types.Message):
+   web_button = types.KeyboardButton(
+       text='Открыть веб-приложение',
+       web_app=WebAppInfo(url='https://divanrepository.github.io/Super-Form/')
+   )
+   kb = types.ReplyKeyboardMarkup(keyboard=[[web_button]], resize_keyboard=True)
+
+   await message.answer('Привет, пользователь!!!!', reply_markup=kb)
+
+async def main():
+    # Удаляем webhook перед запуском polling
+    await bot.delete_webhook(drop_pending_updates=True)
+    # Запускаем polling
+    await dp.start_polling(bot)
+
+if __name__ == '__main__':  # Исправлено: было name == 'main'
+    print("Бот запущен в Google Colab!")
+    print("Не закрывай эту ячейку!")
+    
+    # Запускаем бота
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        print("Бот остановлен")

@@ -1,0 +1,101 @@
+!pip install aiogram
+!pip install nest_asyncio
+
+import asyncio
+import nest_asyncio
+
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import CommandStart
+from aiogram.types import WebAppInfo
+
+nest_asyncio.apply()
+
+TOKEN = 'ВАШ_ТОКЕН_ЗДЕСЬ'
+bot = Bot(token=TOKEN)
+dp = Dispatcher()
+
+
+# Меню пиццы
+PIZZA_MENU = {
+    "Маргарита": 500,
+    "Пепперони": 650,
+    "Гавайская": 600,
+    "4 сыра": 700
+}
+
+
+@dp.message(CommandStart())
+async def start_handler(message: types.Message):
+    menu_button = types.KeyboardButton(text="📋 Меню")
+    order_button = types.KeyboardButton(text="🛒 Заказать")
+    web_button = types.KeyboardButton(
+        text="🌐 Открыть сайт",
+        web_app=WebAppInfo(url="https://divanrepository.github.io/Super-Form/")
+    )
+
+    keyboard = types.ReplyKeyboardMarkup(
+        keyboard=[
+            [menu_button],
+            [order_button],
+            [web_button]
+        ],
+        resize_keyboard=True
+    )
+
+    await message.answer(
+        "🍕 Добро пожаловать в PizzaBot!\n\n"
+        "Самая вкусная пицца в городе 😋",
+        reply_markup=keyboard
+    )
+
+
+@dp.message(lambda message: message.text == "📋 Меню")
+async def show_menu(message: types.Message):
+    text = "🍕 Наше меню:\n\n"
+    for name, price in PIZZA_MENU.items():
+        text += f"{name} — {price}₽\n"
+
+    await message.answer(text)
+
+
+@dp.message(lambda message: message.text == "🛒 Заказать")
+async def order_handler(message: types.Message):
+    pizza_buttons = []
+
+    for name in PIZZA_MENU.keys():
+        pizza_buttons.append([types.KeyboardButton(text=name)])
+
+    keyboard = types.ReplyKeyboardMarkup(
+        keyboard=pizza_buttons,
+        resize_keyboard=True
+    )
+
+    await message.answer(
+        "Выберите пиццу 👇",
+        reply_markup=keyboard
+    )
+
+
+@dp.message()
+async def process_pizza_choice(message: types.Message):
+    if message.text in PIZZA_MENU:
+        price = PIZZA_MENU[message.text]
+
+        await message.answer(
+            f"✅ Вы заказали: {message.text}\n"
+            f"💰 Цена: {price}₽\n\n"
+            "Спасибо за заказ! 🍕"
+        )
+
+
+async def main():
+    await bot.delete_webhook(drop_pending_updates=True)
+    await dp.start_polling(bot)
+
+
+if __name__ == '__main__':
+    print("🍕 Бот пиццерии запущен!")
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        print("Бот остановлен")
